@@ -13,10 +13,12 @@ use App\Infrastructure\Contracts\ConductorRepositoryInterface;
 use App\Infrastructure\Contracts\TaxiRepositoryInterface;
 use App\Infrastructure\Contracts\TurnoRepositoryInterface;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 final class TurnoServiceTest extends TestCase
 {
     private TurnoRepositoryInterface&MockObject     $turnoRepo;

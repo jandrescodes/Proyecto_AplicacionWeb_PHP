@@ -8,10 +8,12 @@ use App\Application\Services\UsuarioService;
 use App\Domain\Models\Usuario;
 use App\Infrastructure\Contracts\UserRepositoryInterface;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 final class UsuarioServiceTest extends TestCase
 {
     private UserRepositoryInterface&MockObject $repo;

@@ -10,10 +10,12 @@ use App\Domain\Models\Taxi;
 use App\Infrastructure\Contracts\PropietarioRepositoryInterface;
 use App\Infrastructure\Contracts\TaxiRepositoryInterface;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 final class TaxiServiceTest extends TestCase
 {
     private TaxiRepositoryInterface&MockObject $taxiRepo;
@@ -81,7 +83,7 @@ final class TaxiServiceTest extends TestCase
     #[Test]
     public function createCallsRepoWhenOwnerExists(): void
     {
-        $this->propietarioRepo->method('findById')->with(3)->willReturn(new Propietario(3, 'Test', '3001234567'));
+        $this->propietarioRepo->expects($this->once())->method('findById')->with(3)->willReturn(new Propietario(3, 'Test', '3001234567'));
         $this->taxiRepo->expects($this->once())->method('create')->with('Corolla', 'Toyota', 3);
 
         $this->service->create('Corolla', 'Toyota', 3);

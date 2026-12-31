@@ -8,10 +8,12 @@ use App\Application\Services\PropietarioService;
 use App\Domain\Models\Propietario;
 use App\Infrastructure\Contracts\PropietarioRepositoryInterface;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 final class PropietarioServiceTest extends TestCase
 {
     private PropietarioRepositoryInterface&MockObject $repo;

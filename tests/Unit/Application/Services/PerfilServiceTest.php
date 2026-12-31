@@ -8,10 +8,12 @@ use App\Application\Services\PerfilService;
 use App\Domain\Models\Usuario;
 use App\Infrastructure\Contracts\UserRepositoryInterface;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 final class PerfilServiceTest extends TestCase
 {
     private UserRepositoryInterface&MockObject $repo;
@@ -41,7 +43,7 @@ final class PerfilServiceTest extends TestCase
     public function findByIdDelegatesToRepo(): void
     {
         $usuario = $this->makeUsuario();
-        $this->repo->method('findById')->with(1)->willReturn($usuario);
+        $this->repo->expects($this->once())->method('findById')->with(1)->willReturn($usuario);
 
         $this->assertSame($usuario, $this->service->findById(1));
     }
@@ -87,7 +89,7 @@ final class PerfilServiceTest extends TestCase
     public function updateProfileAllowsSameEmailAsOwn(): void
     {
         $this->repo->method('findById')->willReturn($this->makeUsuario(correo: 'juan@mail.com'));
-        $this->repo->method('existsEmail')->with('juan@mail.com', 1)->willReturn(false);
+        $this->repo->expects($this->once())->method('existsEmail')->with('juan@mail.com', 1)->willReturn(false);
         $this->repo->expects($this->once())->method('update');
 
         $this->service->updateProfile(1, 'Juan', 'Pérez', 'juan@mail.com');

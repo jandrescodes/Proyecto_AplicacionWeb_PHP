@@ -12,10 +12,12 @@ use App\Domain\Models\Taxi;
 use App\Infrastructure\Contracts\ConductorRepositoryInterface;
 use App\Infrastructure\Contracts\PropietarioRepositoryInterface;
 use App\Infrastructure\Contracts\TaxiRepositoryInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 final class ReporteServiceTest extends TestCase
 {
     private TaxiRepositoryInterface&MockObject $taxiRepo;
