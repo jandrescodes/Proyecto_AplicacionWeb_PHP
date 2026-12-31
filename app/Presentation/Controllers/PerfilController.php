@@ -27,8 +27,6 @@ final class PerfilController
 
     public function index(): void
     {
-        Auth::requireLogin();
-
         $usuario = $this->service->findById(Auth::id());
         if ($usuario === null) {
             ErrorHandler::abort(404);
@@ -47,7 +45,6 @@ final class PerfilController
 
     public function updateProfile(): void
     {
-        Auth::requireLogin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id = Auth::id();
@@ -76,7 +73,6 @@ final class PerfilController
 
     public function updatePassword(): void
     {
-        Auth::requireLogin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id = Auth::id();

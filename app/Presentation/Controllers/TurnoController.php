@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Presentation\Controllers;
 
-use Core\Auth;
 use Core\Csrf;
 use Core\ErrorHandler;
 use Core\Flash;
@@ -29,7 +28,6 @@ final class TurnoController
 
     public function index(): void
     {
-        Auth::requireAdmin();
         View::renderWith('turnos/index', new TurnoIndexViewModel(
             listaTurnos: $this->service->all(),
         ), withDataTables: true);
@@ -37,7 +35,6 @@ final class TurnoController
 
     public function create(): void
     {
-        Auth::requireAdmin();
         View::renderWith('turnos/create', new TurnoCreateViewModel(
             conductores: $this->service->conductorOptions(),
             taxis: $this->service->taxiOptions(),
@@ -48,7 +45,6 @@ final class TurnoController
 
     public function store(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $old = [
@@ -82,7 +78,6 @@ final class TurnoController
 
     public function edit(): void
     {
-        Auth::requireAdmin();
         $id    = (int) $this->request->get('id', 0);
         $turno = $this->service->findById($id);
 
@@ -100,7 +95,6 @@ final class TurnoController
 
     public function update(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id    = (int) $this->request->post('id', 0);
@@ -132,7 +126,6 @@ final class TurnoController
 
     public function destroy(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id      = (int) $this->request->post('id', 0);

@@ -8,7 +8,6 @@ use App\Infrastructure\Contracts\AuditLogRepositoryInterface;
 use App\Infrastructure\Contracts\UserRepositoryInterface;
 use App\Presentation\Http\Request;
 use App\Presentation\ViewModels\AuditLogIndexViewModel;
-use Core\Auth;
 use Core\View;
 
 final class AuditLogController
@@ -21,8 +20,6 @@ final class AuditLogController
 
     public function index(): void
     {
-        Auth::requireAdmin();
-
         $rawEntidad   = (string) ($this->request->get('entidad') ?? '');
         $rawUsuarioId = (string) ($this->request->get('usuario_id') ?? '');
 

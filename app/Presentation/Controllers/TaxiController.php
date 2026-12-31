@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Presentation\Controllers;
 
-use Core\Auth;
 use Core\Csrf;
 use Core\ErrorHandler;
 use Core\Flash;
@@ -29,8 +28,6 @@ final class TaxiController
 
     public function index(): void
     {
-        Auth::requireAdmin();
-
         View::renderWith('taxis/index', new TaxiIndexViewModel(
             listaTaxis: $this->service->allWithOwner(),
         ), withDataTables: true);
@@ -38,8 +35,6 @@ final class TaxiController
 
     public function create(): void
     {
-        Auth::requireAdmin();
-
         View::renderWith('taxis/create', new TaxiCreateViewModel(
             old: ['modelo' => '', 'marca' => '', 'propietario' => ''],
             owners: $this->service->ownerOptions(),
@@ -49,7 +44,6 @@ final class TaxiController
 
     public function store(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $old = [
@@ -74,8 +68,6 @@ final class TaxiController
 
     public function edit(): void
     {
-        Auth::requireAdmin();
-
         $placa = (int) $this->request->get('placa', 0);
         $taxi = $this->service->findByPlaca($placa);
 
@@ -92,7 +84,6 @@ final class TaxiController
 
     public function update(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $placa = (int) $this->request->post('placa', 0);
@@ -121,7 +112,6 @@ final class TaxiController
 
     public function destroy(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $placa = (int) $this->request->post('placa', 0);

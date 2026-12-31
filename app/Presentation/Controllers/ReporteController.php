@@ -8,7 +8,6 @@ use App\Application\Reportes\FiltrosFlota;
 use App\Application\Services\ReporteService;
 use App\Presentation\Http\Request;
 use App\Presentation\ViewModels\ReporteIndexViewModel;
-use Core\Auth;
 use Core\View;
 
 final class ReporteController
@@ -20,8 +19,6 @@ final class ReporteController
 
     public function index(): void
     {
-        Auth::requireAdmin();
-
         $filtros = FiltrosFlota::fromQuery(
             $this->request->get('marca'),
             $this->request->get('propietario'),

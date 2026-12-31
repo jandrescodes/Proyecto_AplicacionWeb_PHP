@@ -4,24 +4,44 @@ declare(strict_types=1);
 
 namespace Core;
 
+use Closure;
+
 final class Router
 {
-    /** @var array<string, array<string, callable|array{0: class-string, 1: string}>> */
+    /** @var array<string, array<string, array{handler: callable|array{0: class-string, 1: string}, guard: RouteGuard}>> */
     private array $routes = [
         'GET' => [],
         'POST' => [],
     ];
 
-    public function __construct(private readonly Container $container) {}
+    private readonly Closure $enforceGuard;
 
-    public function get(string $path, callable|array $handler): void
+    public function __construct(private readonly Container $container, ?Closure $enforceGuard = null)
     {
-        $this->add('GET', $path, $handler);
+        $this->enforceGuard = $enforceGuard ?? static fn (RouteGuard $guard) => $guard->enforce();
     }
 
-    public function post(string $path, callable|array $handler): void
+    public function get(string $path, callable|array $handler, RouteGuard $guard): void
     {
-        $this->add('POST', $path, $handler);
+        $this->add('GET', $path, $handler, $guard);
+    }
+
+    public function post(string $path, callable|array $handler, RouteGuard $guard): void
+    {
+        $this->add('POST', $path, $handler, $guard);
+    }
+
+    /** @return array<string, RouteGuard> indexado por "MÉTODO /ruta" */
+    public function guards(): array
+    {
+        $guards = [];
+        foreach ($this->routes as $method => $routes) {
+            foreach ($routes as $path => $route) {
+                $guards["{$method} {$path}"] = $route['guard'];
+            }
+        }
+
+        return $guards;
     }
 
     public function dispatch(string $method, string $uri, string $scriptName): void
@@ -32,9 +52,9 @@ final class Router
             ErrorHandler::abort(405);
         }
 
-        $handler = $this->routes[$httpMethod][$path] ?? null;
+        $route = $this->routes[$httpMethod][$path] ?? null;
 
-        if ($handler === null) {
+        if ($route === null) {
             foreach ($this->routes as $routesByMethod) {
                 if (isset($routesByMethod[$path])) {
                     ErrorHandler::abort(405);
@@ -44,13 +64,15 @@ final class Router
             ErrorHandler::abort(404);
         }
 
-        $this->invoke($handler);
+        // El guard corre antes de construir el controlador.
+        ($this->enforceGuard)($route['guard']);
+        $this->invoke($route['handler']);
     }
 
-    private function add(string $method, string $path, callable|array $handler): void
+    private function add(string $method, string $path, callable|array $handler, RouteGuard $guard): void
     {
         $normalizedPath = $this->normalizePath($path);
-        $this->routes[$method][$normalizedPath] = $handler;
+        $this->routes[$method][$normalizedPath] = ['handler' => $handler, 'guard' => $guard];
     }
 
     private function resolvePath(string $uri, string $scriptName): string

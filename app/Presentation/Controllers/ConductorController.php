@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Presentation\Controllers;
 
-use Core\Auth;
 use Core\Csrf;
 use Core\ErrorHandler;
 use Core\Flash;
@@ -29,7 +28,6 @@ final class ConductorController
 
     public function index(): void
     {
-        Auth::requireAdmin();
         View::renderWith('conductores/index', new ConductorIndexViewModel(
             listaConductores: $this->service->all(),
         ), withDataTables: true);
@@ -37,7 +35,6 @@ final class ConductorController
 
     public function create(): void
     {
-        Auth::requireAdmin();
         View::renderWith('conductores/create', new ConductorCreateViewModel(
             old: ['nombre' => '', 'telefono' => '', 'placa' => ''],
             taxis: $this->service->taxiOptions(),
@@ -47,7 +44,6 @@ final class ConductorController
 
     public function store(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $old = [
@@ -72,7 +68,6 @@ final class ConductorController
 
     public function edit(): void
     {
-        Auth::requireAdmin();
         $id = (int) $this->request->get('id', 0);
         $conductor = $this->service->findById($id);
 
@@ -89,7 +84,6 @@ final class ConductorController
 
     public function update(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id = (int) $this->request->post('id', 0);
@@ -119,7 +113,6 @@ final class ConductorController
 
     public function destroy(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id = (int) $this->request->post('id', 0);

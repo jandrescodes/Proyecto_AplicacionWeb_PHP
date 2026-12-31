@@ -29,7 +29,6 @@ final class UsuarioController
 
     public function index(): void
     {
-        Auth::requireAdmin();
         View::renderWith('usuarios/index', new UsuarioIndexViewModel(
             listaUsuarios: $this->service->all(),
         ), withDataTables: true);
@@ -37,7 +36,6 @@ final class UsuarioController
 
     public function create(): void
     {
-        Auth::requireAdmin();
         View::renderWith('usuarios/create', new UsuarioCreateViewModel(
             old: ['nombres' => '', 'apellidos' => '', 'usuario' => '', 'correo' => ''],
             error: '',
@@ -46,7 +44,6 @@ final class UsuarioController
 
     public function store(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $old = [
@@ -72,7 +69,6 @@ final class UsuarioController
 
     public function edit(): void
     {
-        Auth::requireAdmin();
         $id = (int) $this->request->get('id', 0);
         $usuario = $this->service->findById($id);
 
@@ -88,7 +84,6 @@ final class UsuarioController
 
     public function update(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id = (int) $this->request->post('id', 0);
@@ -122,7 +117,6 @@ final class UsuarioController
 
     public function destroy(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id = (int) $this->request->post('id', 0);

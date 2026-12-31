@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Presentation\Controllers;
 
-use Core\Auth;
 use Core\Csrf;
 use Core\ErrorHandler;
 use Core\Flash;
@@ -29,8 +28,6 @@ final class PropietarioController
 
     public function index(): void
     {
-        Auth::requireAdmin();
-
         View::renderWith('propietarios/index', new PropietarioIndexViewModel(
             listaPropietarios: $this->service->all(),
         ), withDataTables: true);
@@ -38,8 +35,6 @@ final class PropietarioController
 
     public function create(): void
     {
-        Auth::requireAdmin();
-
         View::renderWith('propietarios/create', new PropietarioCreateViewModel(
             old: ['nombre' => '', 'telefono' => ''],
             error: '',
@@ -48,7 +43,6 @@ final class PropietarioController
 
     public function store(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $old = [
@@ -71,8 +65,6 @@ final class PropietarioController
 
     public function edit(): void
     {
-        Auth::requireAdmin();
-
         $id = (int) $this->request->get('id', 0);
         $propietario = $this->service->findById($id);
 
@@ -88,7 +80,6 @@ final class PropietarioController
 
     public function update(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id = (int) $this->request->post('id', 0);
@@ -115,7 +106,6 @@ final class PropietarioController
 
     public function destroy(): void
     {
-        Auth::requireAdmin();
         Csrf::validateOrFail((string) $this->request->post('_token', ''));
 
         $id = (int) $this->request->post('id', 0);
