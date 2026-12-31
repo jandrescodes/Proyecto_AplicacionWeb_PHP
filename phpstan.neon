@@ -1,0 +1,16 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    phpVersion: 80401
+    paths:
+        - app
+        - core
+        - config
+        - bootstrap
+        - routes
+        - public
+    excludePaths:
+        # Plantillas: $vm llega desde View::renderWith()
+        - app/Presentation/Views
