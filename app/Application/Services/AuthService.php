@@ -9,7 +9,7 @@ use App\Application\Contracts\AuthServiceInterface;
 
 final class AuthService implements AuthServiceInterface
 {
-    private const DUMMY_HASH = '$2y$10$KTDBtIf21OJtvjau5dkCZeA7Q6Oo0zFsbuXGPwaNxN8Gd7f6Su3DS';
+    private const DUMMY_HASH = '$2y$12$U6fAPH0G4/kev9xG9wyXTeRw0r5O5yvNWkNPh1NVSI74bxxQcyQ.O';
 
     public function __construct(private readonly UserRepositoryInterface $users) {}
 
@@ -48,7 +48,7 @@ final class AuthService implements AuthServiceInterface
         }
 
         $currentHash = $user->claveHash;
-        if (!$isHashed) {
+        if (!$isHashed || password_needs_rehash($storedPassword, PASSWORD_DEFAULT)) {
             $currentHash = password_hash($password, PASSWORD_DEFAULT);
             $this->users->updatePasswordHash($user->id, $currentHash);
         }

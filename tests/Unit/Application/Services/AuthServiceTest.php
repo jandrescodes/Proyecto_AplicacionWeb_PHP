@@ -7,10 +7,12 @@ namespace Tests\Unit\Application\Services;
 use App\Application\Services\AuthService;
 use App\Domain\Models\Usuario;
 use App\Infrastructure\Contracts\UserRepositoryInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 final class AuthServiceTest extends TestCase
 {
     private UserRepositoryInterface&MockObject $repo;
@@ -86,6 +88,43 @@ final class AuthServiceTest extends TestCase
         $this->repo->method('findByUsername')->willReturn($this->makeUsuario('claveenplano'));
 
         $this->assertNull($this->service->attempt('jperez', 'otraclaveincorrecta'));
+    }
+
+    #[Test]
+    public function attemptRehashesPasswordWithOutdatedCost(): void
+    {
+        $oldHash = password_hash('secreto', PASSWORD_BCRYPT, ['cost' => 10]);
+        $newHash = '';
+        $this->repo->method('findByUsername')->willReturn($this->makeUsuario($oldHash));
+        $this->repo->expects($this->once())->method('updatePasswordHash')->willReturnCallback(
+            function (int $id, string $hash) use (&$newHash): void {
+                $newHash = $hash;
+            }
+        );
+
+        $result = $this->service->attempt('jperez', 'secreto');
+
+        $this->assertTrue(password_verify('secreto', $newHash));
+        $this->assertFalse(password_needs_rehash($newHash, PASSWORD_DEFAULT));
+        $this->assertSame(hash('sha256', $newHash), $result['clave_ver']);
+    }
+
+    #[Test]
+    public function attemptDoesNotRehashWithWrongPassword(): void
+    {
+        $oldHash = password_hash('correcta', PASSWORD_BCRYPT, ['cost' => 10]);
+        $this->repo->method('findByUsername')->willReturn($this->makeUsuario($oldHash));
+        $this->repo->expects($this->never())->method('updatePasswordHash');
+
+        $this->assertNull($this->service->attempt('jperez', 'incorrecta'));
+    }
+
+    #[Test]
+    public function dummyHashMatchesTheDefaultCost(): void
+    {
+        $dummy = (new \ReflectionClassConstant(AuthService::class, 'DUMMY_HASH'))->getValue();
+
+        $this->assertFalse(password_needs_rehash($dummy, PASSWORD_DEFAULT));
     }
 
     // --- issueRememberToken() ---
