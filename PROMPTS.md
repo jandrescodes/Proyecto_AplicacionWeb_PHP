@@ -41,7 +41,7 @@ Actúa como desarrollador PHP Senior especializado en arquitectura por capas
 y patrones de diseño (Repository, ViewModel, DI Container).
 
 [Contexto]
-Proyecto: Gestión de Flota — PHP 8.x custom, sin framework.
+Proyecto: Gestión de Flota — PHP 8.4 custom, sin framework.
 Stack: Bootstrap 5, Bootstrap Icons, DataTables, SweetAlert2, MySQL (PDO), JavaScript ES6+.
 Arquitectura N-Layer: Presentation → Application → Domain → Infrastructure. Framework interno en core/.
 Módulo activo: _______________
@@ -83,7 +83,7 @@ Actúa como desarrollador PHP Senior especializado en arquitectura por capas
 y patrones de diseño (Repository, ViewModel, DI Container).
 
 [Contexto]
-Proyecto: Gestión de Flota — PHP 8.x custom, sin framework.
+Proyecto: Gestión de Flota — PHP 8.4 custom, sin framework.
 Stack: Bootstrap 5, Bootstrap Icons, DataTables, SweetAlert2, MySQL (PDO), JavaScript ES6+.
 Arquitectura N-Layer: Presentation → Application → Domain → Infrastructure. Framework interno en core/.
 Módulo activo: [nombre del módulo — ej: conductores, taxis, propietarios]
@@ -149,7 +149,7 @@ Actúa como desarrollador PHP Senior especializado en debugging
 de aplicaciones PHP custom con PDO y arquitectura por capas.
 
 [Contexto]
-Proyecto: Gestión de Flota — PHP 8.x, MySQL, PDO.
+Proyecto: Gestión de Flota — PHP 8.4, MySQL, PDO.
 Archivo donde ocurre el error: [ruta completa]
 Método/función afectada: [nombre]
 
@@ -190,7 +190,7 @@ Actúa como Tech Lead PHP con experiencia en code review de sistemas por capas,
 seguridad web y patrones de diseño.
 
 [Contexto]
-Proyecto: Gestión de Flota — PHP 8.x custom, arquitectura N-Layer.
+Proyecto: Gestión de Flota — PHP 8.4 custom, arquitectura N-Layer.
 Rama revisada: feature/[nombre]
 Requerimiento implementado: [nombre del requerimiento]
 
@@ -231,7 +231,7 @@ Actúa como arquitecto de software PHP con experiencia en arquitectura por capas
 patrones Repository/ViewModel y PHP sin framework.
 
 [Contexto]
-Proyecto: Gestión de Flota — PHP 8.x custom, sin framework.
+Proyecto: Gestión de Flota — PHP 8.4 custom, sin framework.
 Estado actual: módulos implementados — taxis, propietarios, conductores, usuarios, auth, perfil (GET /perfil, POST /perfil/informacion, POST /perfil/clave), reportes (GET /reportes — estadísticas + flota con filtros server-side GET), audit-log (GET /audit-log — log de auditoría con filtros por entidad y usuario; AuditService instrumentado en todos los controllers), turnos (GET+POST /turnos, /turnos/crear, /turnos/editar, /turnos/eliminar — CRUD con validación de solapamiento conductor/taxi).
 BD: propietarios, taxis, conductores, usuarios (ver database/schema.sql).
 Arquitectura N-Layer: Presentation / Application / Domain / Infrastructure. Framework interno en core/.
@@ -271,7 +271,7 @@ Actúa como desarrollador PHP Senior especializado en arquitectura por capas
 y patrones Repository/ViewModel con PHP puro.
 
 [Contexto]
-Proyecto: Gestión de Flota — PHP 8.x custom, sin framework.
+Proyecto: Gestión de Flota — PHP 8.4 custom, sin framework.
 Stack: Bootstrap 5, DataTables, SweetAlert2, MySQL (PDO), JavaScript ES6+.
 Arquitectura N-Layer: Presentation → Application → Domain → Infrastructure. Framework en core/.
 Módulo: conductores (nuevo módulo).
@@ -336,8 +336,8 @@ Actúa como desarrollador PHP Senior con experiencia en testing con PHPUnit y
 arquitectura por capas.
 
 [Contexto]
-Proyecto: Gestión de Flota — PHP 8.x custom, sin framework.
-Testing: PHPUnit 10.5, unit tests en tests/Unit/ (espejo de app/).
+Proyecto: Gestión de Flota — PHP 8.4 custom, sin framework.
+Testing: PHPUnit 13.5, unit tests en tests/Unit/ (espejo de app/).
 Módulo nuevo: [nombre del módulo]
 Archivos ya implementados:
 - app/Domain/Models/[Modelo].php
@@ -374,12 +374,12 @@ Crear los unit tests para el nuevo módulo:
 | Capa      | Tecnología                                                                                                                              |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Servidor  | XAMPP (Apache + MySQL)                                                                                                                  |
-| Backend   | PHP 8.x, PDO, Composer (PSR-4)                                                                                                          |
+| Backend   | PHP 8.4, PDO, Composer (PSR-4)                                                                                                          |
 | Framework | Propio en `core/` (Router, Container, Auth, Csrf, Flash, View)                                                                          |
 | Frontend  | Bootstrap 5.3, Bootstrap Icons, tokens de marca `--sg-*` (layout.css / style.css); icheck-bootstrap 3 solo en el login                                                                          |
 | Tablas    | DataTables 1.13 + Responsive + Buttons (PDF/Excel/CSV/Print/Colvis); carga condicional por página (flag `withDataTables`) y fallback sin JS/`data-datatable` |
 | Alertas   | SweetAlert2                                                                                                                             |
 | Logs      | Monolog (rotación diaria, 14 días)                                                                                                      |
 | Auth      | Sesión PHP + cookie remember-me (SHA-256, rotación por uso)                                                                             |
-| Tests     | PHPUnit 10.5, unit tests en `tests/Unit/` (`composer test`)                                                                             |
-| CI        | GitHub Actions — PHP 8.2 / 8.3, sin BD                                                                                                  |
+| Tests     | PHPUnit 13.5, unit tests en `tests/Unit/` (`composer test`)                                                                             |
+| CI        | GitHub Actions — PHP 8.4, sin BD                                                                                                        |

@@ -6,13 +6,13 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/PHP-8.x-777BB4?style=flat&logo=php&logoColor=white" alt="PHP">
+  <img src="https://img.shields.io/badge/PHP-8.4.1%2B-777BB4?style=flat&logo=php&logoColor=white" alt="PHP">
   <img src="https://img.shields.io/badge/MySQL-8.x-4479A1?style=flat&logo=mysql&logoColor=white" alt="MySQL">
   <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=flat&logo=bootstrap&logoColor=white" alt="Bootstrap">
   <img src="https://img.shields.io/badge/Composer-dependencias-885630?style=flat&logo=composer&logoColor=white" alt="Composer">
   <img src="https://img.shields.io/badge/XAMPP-Apache%20%2B%20MySQL-FB7A24?style=flat&logo=xampp&logoColor=white" alt="XAMPP">
   <img src="https://img.shields.io/badge/arquitectura-N--Layer-0078D4?style=flat" alt="N-Layer">
-  <img src="https://img.shields.io/badge/tests-PHPUnit%2010-366488?style=flat&logo=php&logoColor=white" alt="PHPUnit">
+  <img src="https://img.shields.io/badge/tests-PHPUnit%2013.5-366488?style=flat&logo=php&logoColor=white" alt="PHPUnit">
   <a href="https://github.com/jandrescodes/Proyecto_AplicacionWeb_PHP/actions/workflows/tests.yml">
     <img src="https://github.com/jandrescodes/Proyecto_AplicacionWeb_PHP/actions/workflows/tests.yml/badge.svg" alt="Tests">
   </a>
@@ -73,25 +73,25 @@ Registro inmutable de todas las acciones del sistema, con filtros por módulo y 
 - **Log de auditoría inmutable:** instrumenta login/logout (incluidos los intentos fallidos), CRUD de todos los módulos y cambios de perfil, con filtros por entidad y usuario.
 - **Recuérdame:** cookie persistente (30 días por defecto), token hasheado con SHA-256 y rotado en cada uso.
 - **Manejo de errores HTTP:** vistas dedicadas para 404, 500 y errores genéricos; nunca se expone un stack trace al usuario.
-- **Tests automatizados:** suite PHPUnit 10 sobre modelos de dominio y services, ejecutada en CI (GitHub Actions) en PHP 8.2 y 8.3.
+- **Tests automatizados:** suite PHPUnit 13.5 sobre modelos de dominio y services, ejecutada en CI (GitHub Actions) en PHP 8.4.
 
 ## 🛠 Tecnologías
 
 | Categoría        | Stack                                             |
 | ---------------- | ------------------------------------------------- |
-| Backend          | PHP 8.x (PDO), framework interno propio (`core/`) |
+| Backend          | PHP 8.4 (PDO), framework interno propio (`core/`) |
 | Base de datos    | MySQL                                             |
 | Frontend         | Bootstrap 5 & Icons, JavaScript ES6+              |
 | Tablas dinámicas | DataTables                                        |
 | Notificaciones   | SweetAlert2                                       |
-| Tests            | PHPUnit 10                                        |
+| Tests            | PHPUnit 13.5                                      |
 | Dependencias     | Composer                                          |
 | Logging          | Monolog (rotación diaria, 14 días)                |
 
 ## 📋 Requisitos
 
 - XAMPP (Apache + MySQL)
-- PHP 8.1 o superior
+- PHP 8.4.1 o superior
 - MySQL
 - [Composer](https://getcomposer.org/)
 
@@ -154,6 +154,7 @@ REMEMBER_ME_COOKIE_NAME=remember_token
 
 ```bash
 composer test
+composer analyse   # análisis estático (PHPStan)
 ```
 
 Suite de unit tests puros (sin base de datos ni Apache) sobre modelos de dominio y services. GitHub Actions la ejecuta automáticamente en cada push y PR a `master`.
@@ -219,7 +220,7 @@ Framework interno propio (sin dependencias de un framework externo tipo Laravel/
 Request → Router → Controller → Service → Repository (PDO) → ViewModel → View
 ```
 
-- **`Router`** resuelve el controlador vía el `Container` (autowiring por reflexión) y despacha la acción.
+- **`Router`** resuelve el controlador vía el `Container` (autowiring por reflexión) y despacha la acción. Cada ruta declara su guard (`Guest`, `Auth` o `Admin`), que se aplica antes de crear el controlador.
 - **`Controller`** valida CSRF/autorización, traduce el `Request` a primitivos y delega en un `Service` — no contiene reglas de negocio.
 - **`Service`** orquesta reglas cross-domain (validación de FKs, solapamientos, combinación de datos entre repositorios) y delega la validación de campo al modelo.
 - **`Domain Model`** valida sus propios invariantes vía `create()` y lanza `InvalidArgumentException` si fallan.

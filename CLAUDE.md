@@ -12,7 +12,9 @@ This project runs on XAMPP (Apache + MySQL). There is no build step — PHP file
 - **Config**: Copy `.env.example` to `.env` and set DB credentials. `APP_URL` must include `/public` (e.g., `APP_URL=http://localhost/Proyecto_AplicacionWeb_PHP/public`)
 - **Logs**: Structured logs are written to `storage/logs/app.log` (rotated daily, 14 days). Ensure Apache's user has write permission on that directory.
 
-**Tests:** `composer test` runs the PHPUnit unit test suite (no DB, no Apache required). Tests live in `tests/Unit/` mirroring the `app/` structure. Domain models and services are covered; repositories are excluded (require real DB). CI runs on GitHub Actions on push/PR to `master`.
+**Tests:** `composer test` runs the PHPUnit unit test suite (no DB, no Apache required). Tests live in `tests/Unit/` mirroring the `app/` structure. Domain models and services are covered; repositories are excluded (require real DB). CI runs on GitHub Actions (PHP 8.4) on push/PR to `master`. Requires PHP 8.4.1+ and PHPUnit 13.5; in tests, `with()` requires `expects()`.
+
+**Análisis estático:** `composer analyse` (PHPStan nivel 5, corre en CI). Las vistas quedan fuera; lo heredado está en `phpstan-baseline.neon`, al que no se añaden hallazgos nuevos que se puedan corregir.
 
 ## Architecture
 
@@ -62,7 +64,7 @@ database/
 **Key core classes (`core/`):**
 
 - `Container` — DI container with `bind()`, `singleton()`, and reflection-based autowiring. Exposes `Container::setInstance()` / `Container::getInstance()` for global static access (used by `Auth`)
-- `Router` — static GET/POST routing; resolves paths with or without `/public` prefix; supports `?route=` fallback
+- `Router` — static GET/POST routing; resolves paths with or without `/public` prefix; supports `?route=` fallback; cada ruta exige un `RouteGuard`
 - `View` — `View::renderWith(string $view, ViewModel $vm, bool $withLayout = true, bool $withDataTables = false)` is the only rendering method; no `extract()`, data is passed as a typed `ViewModel`. `withDataTables` controla si el layout carga los assets de DataTables (CSS+JS, todos con `defer`); pasarlo a `true` solo en los index que renderizan una tabla (ver "Frontend del layout admin")
 - `Auth` — session-based auth; `Auth::requireAdmin()` redirects if not logged in or if `$_SESSION['is_admin']` is not `true` (backed by the `is_admin TINYINT` column in `usuarios`). `Auth::isAdmin(): bool` exposes the flag. `Auth::id(): int` returns `$_SESSION['user_id']` — use this in user-scoped actions instead of reading id from URL/POST (prevents IDOR). `Auth::requireLogin()` also attempts transparent re-login via remember-me cookie before redirecting. `Auth::issueRememberCookie(int $userId)` issues the persistent cookie. `Auth::requireLogin()` revalidates the session user against the DB on every request (`AuthServiceInterface::findSessionUser()`): a deleted user is logged out and `is_admin` is refreshed. Uses `Container::getInstance()` internally to resolve `AuthServiceInterface`.
 - `Csrf` — `Csrf::token()` generates token, `Csrf::validateOrFail()` checks it in POST handlers
@@ -171,7 +173,7 @@ Rutas:
 
 - All PHP files use `declare(strict_types=1)`
 - Controllers validate CSRF on every POST: `Csrf::validateOrFail((string) $this->request->post('_token', ''))`
-- Admin-only routes call `Auth::requireAdmin()` at the start of every action — this covers all modules (taxis, propietarios, conductores, usuarios, reportes). Admin access is determined by `is_admin = 1` in the `usuarios` table, not by username. **Never compare `Auth::username()` to a string to check admin role** — always use `Auth::isAdmin()`.
+- Cada ruta declara su acceso en `routes/web.php` (`RouteGuard::Guest`, `Auth` o `Admin`, obligatorio) y el `Router` lo aplica antes de construir el controlador; los controladores no llaman a `Auth::require*()`. Una ruta que no sea de admin se añade también a las listas de `tests/Unit/Core/RouteGuardTest.php`. Admin access is determined by `is_admin = 1` in the `usuarios` table, not by username. **Never compare `Auth::username()` to a string to check admin role** — always use `Auth::isAdmin()`.
 - Flash messages use only `'success'` or `'error'` keys; messages must be specific (e.g. `'Taxi creado exitosamente'`, not `'Registro Agregado'`)
 - Repositories: `PDO::fetch()` returns `false` (not `null`) when no row is found — always check `$row !== false` before calling `fromRow()`
 - `Response::redirect(app_url('/path'))` — use `app_url()` helper for all internal URLs
@@ -190,6 +192,7 @@ Rutas:
 
 - **Docroot:** el `.htaccess` de la raíz devuelve 403 a todo lo que no esté bajo `public/` (`.env`, `.git`, `vendor`, `storage`, `database`). En producción, apuntar el VirtualHost a `public/`.
 - **Sesión:** `Session::start()` fija `HttpOnly`, `SameSite=Lax`, `Secure` (según `request_is_https()`) y `use_strict_mode`. `X-Forwarded-Proto` solo se confía con `TRUST_PROXY=true`.
+- **Hashes de clave:** `PASSWORD_DEFAULT` usa bcrypt con coste 12 en PHP 8.4; `AuthService::attempt` rehashea tras un login válido las claves con coste anterior (`password_needs_rehash`), lo que cambia `clave_ver` y cierra las demás sesiones de ese usuario. `AuthService::DUMMY_HASH` debe seguir el coste por defecto (hay un test que lo comprueba).
 - **Login:** `Core\LoginThrottle::acquire()` reserva cada intento bajo un `flock` (comprobar + registrar atómico): máx. 5 por par usuario+IP y 20 por IP cada 15 min (HTTP 429); `release()` en login correcto devuelve solo su intento y limpia el par, nunca reinicia la IP. No hay contador solo por usuario (permitiría bloquear la cuenta de otro); el usuario se normaliza como la collation `general_ci` (sin acentos/mayúsculas/espacios finales). Los fallos se auditan como `auth.login_failed`. Guarda `login_throttle.json` en `storage/logs/` porque es el único directorio de `storage/` escribible por Apache; un directorio nuevo bajo `storage/` falla en silencio.
 - **Sesión viva:** `Auth::requireLogin()` revalida el usuario en BD en cada petición (`AuthService::findSessionUser`); un usuario eliminado pierde la sesión y `is_admin` se refresca.
 - **Cambio de clave:** `PerfilService::updatePassword` y `UsuarioService::update` (si hay clave nueva) borran el `remember_token`. Cada sesión guarda `clave_ver` (sha256 del hash de la clave, `AuthService::passwordVersion`); `refreshSessionUser` la compara con la BD, así que cambiar la clave cierra las demás sesiones. Quien cambia su propia clave (`PerfilController`, `UsuarioController::update` sobre sí mismo) llama a `Auth::refreshAfterPasswordChange()` para regenerar el id y conservar solo su sesión.
