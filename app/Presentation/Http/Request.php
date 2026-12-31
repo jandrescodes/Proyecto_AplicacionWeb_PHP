@@ -27,6 +27,14 @@ final class Request implements IpProviderInterface
         return $_GET[$key] ?? $default;
     }
 
+    /** Un parámetro repetido como `x[]=` llega como array: se trata como ausente. */
+    public function getString(string $key): ?string
+    {
+        $value = $this->get($key);
+
+        return is_string($value) ? $value : null;
+    }
+
     public function ip(): ?string
     {
         $addr = $_SERVER['REMOTE_ADDR'] ?? null;

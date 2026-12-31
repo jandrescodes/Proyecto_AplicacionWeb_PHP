@@ -30,7 +30,7 @@ final class AuthController
         }
 
         View::renderWith('auth/login', new LoginViewModel(
-            mensaje: $this->request->get('error'),
+            mensaje: $this->request->getString('error'),
         ), false);
     }
 
